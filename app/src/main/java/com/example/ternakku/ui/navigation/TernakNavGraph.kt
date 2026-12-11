@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -41,11 +41,12 @@ fun TernakNavGraph(
         return
     }
 
-    NavHost(
-        navController = navController,
-        startDestination = if (session == SessionState.LOGGED_IN) Routes.HOME else Routes.LOGIN,
-        modifier = Modifier,
-    ) {
+    // Tujuan awal ditentukan sekali saja (auto-login bila token masih tersimpan).
+    val startDestination = remember {
+        if (session == SessionState.LOGGED_IN) Routes.HOME else Routes.LOGIN
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.LOGIN) {
             LoginScreen(
                 onLoginSuccess = {
