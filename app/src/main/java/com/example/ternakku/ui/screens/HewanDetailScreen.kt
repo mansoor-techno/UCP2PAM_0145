@@ -56,12 +56,8 @@ fun HewanDetailScreen(
 ) {
     val state = viewModel.uiState
     var confirmDelete by remember { mutableStateOf(false) }
-    var firstResume by remember { mutableStateOf(true) }
-
-    // Muat ulang setelah kembali dari halaman edit.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (firstResume) firstResume = false else viewModel.load()
-    }
+    // Muat data saat tampil dan muat ulang setelah kembali dari halaman edit.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
 
     if (state.errorMessage != null && state.hewan != null) {
@@ -92,7 +88,7 @@ fun HewanDetailScreen(
     ) { padding ->
         val modifier = Modifier.fillMaxSize().padding(padding)
         when {
-            state.isLoading -> LoadingBox(modifier)
+            state.isLoading && state.hewan == null -> LoadingBox(modifier)
             state.hewan == null -> ErrorBox(state.errorMessage ?: "Data tidak ditemukan", viewModel::load, modifier)
             else -> DetailContent(
                 hewan = state.hewan,

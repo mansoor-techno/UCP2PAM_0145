@@ -30,7 +30,7 @@ class HewanDetailViewModel(
     var uiState by mutableStateOf(HewanDetailUiState())
         private set
 
-    init { load() }
+    // load() dipanggil layar setiap ON_RESUME (pertama tampil & setelah kembali dari edit).
 
     fun load() {
         uiState = uiState.copy(isLoading = true, errorMessage = null)
