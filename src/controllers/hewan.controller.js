@@ -1,5 +1,15 @@
 const HewanService = require('../services/hewan.service');
 
+// Hanya field yang dikenal yang diteruskan ke database (mencegah mass-assignment id/createdAt)
+const pick = (body) => {
+  const out = {};
+  for (const key of ['nama', 'jenis', 'harga', 'status']) {
+    if (body[key] !== undefined) out[key] = body[key];
+  }
+  if (body.tanggal_lahir !== undefined) out.tanggal_lahir = body.tanggal_lahir || null;
+  return out;
+};
+
 exports.getMany = async (req, res) => {
   try {
     const data = await HewanService.getAll();
@@ -20,7 +30,7 @@ exports.getOne = async (req, res) => {
 
 exports.create = async (req, res) => {
   try {
-    const data = await HewanService.create(req.body);
+    const data = await HewanService.create(pick(req.body));
     res.status(201).json({ success: true, message: 'Data berhasil ditambahkan!', data });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
@@ -29,10 +39,10 @@ exports.create = async (req, res) => {
 
 exports.update = async (req, res) => {
   try {
-    const data = await HewanService.update(req.params.id, req.body);
+    const data = await HewanService.update(req.params.id, pick(req.body));
     res.json({ success: true, message: 'Update berhasil', data });
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    res.status(err.message === 'Hewan tidak ditemukan' ? 404 : 400).json({ success: false, message: err.message });
   }
 };
 
@@ -41,6 +51,6 @@ exports.remove = async (req, res) => {
     const result = await HewanService.delete(req.params.id);
     res.json({ success: true, ...result });
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    res.status(err.message === 'Hewan tidak ditemukan' ? 404 : 400).json({ success: false, message: err.message });
   }
 };
