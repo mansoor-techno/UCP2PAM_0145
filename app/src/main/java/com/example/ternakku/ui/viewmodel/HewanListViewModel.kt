@@ -48,7 +48,7 @@ class HewanListViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HewanListUiState(isLoading = true))
 
-    init { refresh() }
+    // refresh() dipanggil oleh layar setiap ON_RESUME agar data selalu sinkron.
 
     fun refresh() {
         meta.update { it.copy(isLoading = true, errorMessage = null) }
